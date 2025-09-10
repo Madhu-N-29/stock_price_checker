@@ -1,33 +1,20 @@
-print ("hi")
-import pandas as pd
+import os
 import requests
 import json
 from datetime import datetime 
 from dateutil import parser
 from data import data
 
-# replace the "demo" apikey below with your own key from https://www.alphavantage.co/support/#api-key
-# r = requests.get(url)
-# data = r.json()
+from dotenv import load_dotenv
+
+load_dotenv()
+
+API_KEY = os.environ.get("API_KEY")
 
 
-# print(data['Time Series (Daily)'].keys())
-
-# df = pd.DataFrame.from_dict(data['Time Series (Daily)'], orient='index')
-# # date=input("YYYY-MM-DD")
-# # print(df.columns)
-# df.index=pd.to_datetime(df.index)
-# print(df.loc['2025-05-16'])
-
-# time--alphabetical order ,
-# sr=pd.json_normalize(data)
-# sr= pd.Series(data)
-
-
-
-print(json.dumps(data,indent=4)) 
-
-key_list=list(data[ 'Time Series (Daily)'].keys())
+def date_conv(t):
+    result=parser.parse(t).date().isoformat()
+    return result
 
 def value_list(ft):
     if ft.upper()=='O':
@@ -43,26 +30,37 @@ def value_list(ft):
     else :
         return None
 
+def main():
 
-def date_conv(t):
-    result=parser.parse(t).date().isoformat()
-    return result
+    symbol = "IBM"
 
-date=[]
+    url = f"https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol={symbol}&apikey={API_KEY}"
 
-for dt in key_list:
-    d=date_conv(dt)
-    date.append(d)
+    # response = requests.get(url)
+    # data = response.json()
 
-value=input("yyyy-mm-dd:")
-key=date_conv(value)
+    print(json.dumps(data,indent=4)) 
+    # print(data.keys())
 
-obj=input("press 'O' for open value,press 'H' for high value,press 'L' for Low value,press 'c' for close value,press 'v' for volume value:")
-field=value_list(obj)
+    key_list=list(data['Time Series (Daily)'].keys())
 
-if key in date and field:
-    print(data['Time Series (Daily)'][key][field])
-else:
-    print("Not available")
+    date=[]
+
+    for dt in key_list:
+        d=date_conv(dt)
+        date.append(d)
+
+    value=input("yyyy-mm-dd:")
+    key=date_conv(value)
+
+    obj=input("press 'O' for open value,press 'H' for high value,press 'L' for Low value,press 'c' for close value,press 'v' for volume value:")
+    field=value_list(obj)
+
+    if key in date and field:
+        print(data['Time Series (Daily)'][key][field])
+    else:
+        print("Not available")
 
 
+if __name__ =="__main__":
+    main()
