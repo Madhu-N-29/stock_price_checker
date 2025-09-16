@@ -2,44 +2,63 @@ import os
 import requests
 import json
 from dateutil import parser
-
 from dotenv import load_dotenv
 
 load_dotenv()
-
 API_KEY = os.environ.get("API_KEY")
 
-def get_data(s):
-    symbol = s.upper()
-    url = f"https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol={symbol}&apikey={API_KEY}"
-    response = requests.get(url)
-    fetched_data = response.json()
-    return fetched_data
+class StockPrice:
 
+    def __init__(self,API=API_KEY,url:str="https://www.alphavantage.co/query"):
+        self.API=API
+        self.url=url   
 
-def date_conv(t):
-    result=parser.parse(t).date().isoformat()
-    return result
+    
+    def get_data(self,s):
 
+        if not s:
+            raise ValueError("symbol cannot be empty or none")      
 
-def stock_value(data_value):
-    data_list=list(data_value.keys())
-    value="Time Series (Daily)"
+        # symbol = s.upper()
+        query_parameters = {
+            "function": "TIME_SERIES_DAILY",
+            "symbol": s.upper(),
+            "apikey": API_KEY
+        }
 
-    key_list=list(data_value['Time Series (Daily)'].keys())
-    key=max(key_list)
+        try:
+            response = requests.get(self.url, params=query_parameters)
+            fetched_data = response.json()
+            return fetched_data  
+        
+        except Exception as e:
+            print(f"Invalid Json respone for {symbol}:{e}")
+        
+    def stock_value(self,data_value):    
+        value="Time Series (Daily)"
+        # key_list=list(data_value['Time Series (Daily)'].keys())
+        # key=max(key_list)
 
-    if value in data_list:
-        return data_value[value][key]["4. close"]
-    else:
-        return "Not available"
+        try:
+            if value in data_value:
+                 key_list=list(data_value[value].keys())
+                 key=max(key_list)
+                 if key in data_value[value]:
+                    return data_value[value][key]["4. close"]
+                 
+        except:
+            raise ValueError("Data is not available on {key}")
+        
 
 
 def main():
+    stock=StockPrice(API_KEY)
+    value="AAPL"
+
     try:
-        value=input("company symbol:")
-        data=get_data(value)
-        print(stock_value(data))
+        # value=input("company symbol:")
+        data=stock.get_data(value)
+        print(stock.stock_value(data))
     
     except Exception as global_exception:
         print(f"Global Exception Occured: {global_exception}")
